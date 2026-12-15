@@ -521,6 +521,7 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const Booking = require('../models/Booking');
+const { escapeRegex } = require('../utils/search');
 const router = express.Router();
 
 // Price calculation function
@@ -724,20 +725,22 @@ router.get('/search', async (req, res) => {
   try {
     const { q, page = 1, limit = 8 } = req.query;
     
-    if (!q) {
+    if (typeof q !== 'string' || !q.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Search query is required'
+        message: 'Search query must be a non-empty string'
       });
     }
+
+    const searchPattern = escapeRegex(q.trim());
 
     const skip = (page - 1) * parseInt(limit);
     
     const bookings = await Booking.find({
       $or: [
-        { customerName: { $regex: q, $options: 'i' } },
-        { 'carDetails.make': { $regex: q, $options: 'i' } },
-        { 'carDetails.model': { $regex: q, $options: 'i' } }
+        { customerName: { $regex: searchPattern, $options: 'i' } },
+        { 'carDetails.make': { $regex: searchPattern, $options: 'i' } },
+        { 'carDetails.model': { $regex: searchPattern, $options: 'i' } }
       ]
     })
     .sort({ date: -1 })
@@ -747,9 +750,9 @@ router.get('/search', async (req, res) => {
 
     const total = await Booking.countDocuments({
       $or: [
-        { customerName: { $regex: q, $options: 'i' } },
-        { 'carDetails.make': { $regex: q, $options: 'i' } },
-        { 'carDetails.model': { $regex: q, $options: 'i' } }
+        { customerName: { $regex: searchPattern, $options: 'i' } },
+        { 'carDetails.make': { $regex: searchPattern, $options: 'i' } },
+        { 'carDetails.model': { $regex: searchPattern, $options: 'i' } }
       ]
     });
 
