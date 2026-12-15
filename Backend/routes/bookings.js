@@ -1,7 +1,6 @@
 // // const express = require('express');
 // // const { body, validationResult } = require('express-validator');
 // // const Booking = require('../models/Booking');
-const { escapeRegex } = require('../utils/search');
 // // const router = express.Router();
 
 // // // Validation rules
@@ -522,6 +521,7 @@ const { escapeRegex } = require('../utils/search');
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const Booking = require('../models/Booking');
+const { escapeRegex } = require('../utils/search');
 const router = express.Router();
 
 // Price calculation function
